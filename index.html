@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2D6A4F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Svenska">
+<link rel="manifest" id="pwa-manifest">
+<title>Svenska — Learn Swedish</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7F5F0;--surface:#FFFFFF;--surface2:#F0EDE6;--text:#1A1814;--text2:#6B6760;--accent:#2D6A4F;--accent-light:#D8EDDF;--accent2:#B5451B;--accent2-light:#FAEAE4;--gold:#C9922A;--gold-light:#FDF3E0;--blue:#1B4F8A;--blue-light:#E0EAF8;--border:#E2DDD6;--radius:14px;--shadow:0 2px 12px rgba(26,24,20,.07)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px}
+/* NAV */
+nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100}
+.logo{font-family:'DM Serif Display',serif;font-size:21px;color:var(--accent)}
+.logo span{color:var(--text2);font-style:italic;font-size:12px;margin-left:5px}
+.nav-tabs{display:flex;gap:2px}
+.nav-tab{padding:6px 11px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:none;background:none;color:var(--text2);transition:all .15s;font-family:'DM Sans',sans-serif}
+.nav-tab:hover{background:var(--surface2);color:var(--text)}
+.nav-tab.active{background:var(--accent-light);color:var(--accent)}
+.lang-toggle{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.lang-btn{padding:5px 11px;font-size:12px;font-weight:500;cursor:pointer;border:none;background:none;color:var(--text2);transition:all .15s;font-family:'DM Sans',sans-serif}
+.lang-btn.active{background:var(--accent);color:#fff}
+/* SYNC STATUS */
+.sync-dot{width:8px;height:8px;border-radius:50%;background:#ccc;margin-left:8px;display:inline-block;transition:background .3s}
+.sync-dot.synced{background:var(--accent)}
+.sync-dot.syncing{background:var(--gold);animation:pulse .8s infinite}
+.sync-dot.error{background:var(--accent2)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+/* VIEWS */
+.view{display:none;padding:24px 20px;max-width:820px;margin:0 auto}
+.view.active{display:block}
+/* HOME */
+.home-header{margin-bottom:24px}
+.home-header h1{font-family:'DM Serif Display',serif;font-size:30px;line-height:1.15;margin-bottom:5px}
+.home-header p{color:var(--text2);font-size:13px}
+.streak-bar{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;display:flex;align-items:center;gap:18px;margin-bottom:22px}
+.streak-num{font-family:'DM Serif Display',serif;font-size:34px;color:var(--gold);line-height:1}
+.streak-label{font-size:11px;color:var(--text2);margin-top:2px}
+.streak-divider{width:1px;height:34px;background:var(--border)}
+.stat-mini{text-align:center}
+.stat-mini .n{font-size:19px;font-weight:600;color:var(--text)}
+.stat-mini .l{font-size:11px;color:var(--text2);margin-top:2px}
+.module-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.module-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;cursor:pointer;transition:all .18s;position:relative;overflow:hidden}
+.module-card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.module-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.module-card.vocab::before{background:var(--accent)}
+.module-card.grammar::before{background:var(--accent2)}
+.module-card.convo::before{background:var(--gold)}
+.module-card.progress::before{background:var(--blue)}
+.module-icon{font-size:24px;margin-bottom:9px}
+.module-title{font-weight:600;font-size:14px;margin-bottom:3px}
+.module-desc{font-size:12px;color:var(--text2);line-height:1.5}
+.module-badge{display:inline-block;margin-top:9px;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.badge-green{background:var(--accent-light);color:var(--accent)}
+.badge-red{background:var(--accent2-light);color:var(--accent2)}
+.badge-gold{background:var(--gold-light);color:var(--gold)}
+.badge-blue{background:var(--blue-light);color:var(--blue)}
+/* VOCAB */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.section-title{font-family:'DM Serif Display',serif;font-size:24px}
+.category-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.cat-tab{padding:5px 12px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text2);transition:all .15s;font-family:'DM Sans',sans-serif}
+.cat-tab:hover,.cat-tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.flashcard{background:var(--surface);border:1px solid var(--border);border-radius:18px;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;cursor:pointer;transition:all .25s;text-align:center;box-shadow:var(--shadow);margin-bottom:16px;position:relative}
+.flashcard:hover{box-shadow:0 6px 20px rgba(26,24,20,.11)}
+.flashcard.flipped{background:var(--accent-light);border-color:var(--accent)}
+.card-pos{font-size:11px;color:var(--text2);margin-bottom:6px;background:var(--surface2);padding:2px 10px;border-radius:20px}
+.card-swedish{font-family:'DM Serif Display',serif;font-size:38px;color:var(--text);margin-bottom:10px}
+.card-translation{font-size:20px;font-weight:500;color:var(--accent);display:none;margin-bottom:8px}
+.card-example{font-size:13px;color:var(--text2);font-style:italic;display:none;line-height:1.6;max-width:340px}
+.flashcard.flipped .card-translation,.flashcard.flipped .card-example{display:block}
+.card-hint{font-size:12px;color:var(--text2);margin-top:10px}
+.flashcard.flipped .card-hint{display:none}
+.card-counter{position:absolute;top:12px;right:16px;font-size:11px;color:var(--text2)}
+.rating-row{display:flex;gap:8px;justify-content:center;margin-bottom:22px;flex-wrap:wrap}
+.rating-btn{padding:9px 18px;border-radius:10px;font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--border);transition:all .15s;font-family:'DM Sans',sans-serif}
+.r-again{background:var(--accent2-light);color:var(--accent2);border-color:var(--accent2)}
+.r-hard{background:var(--gold-light);color:var(--gold);border-color:var(--gold)}
+.r-good{background:var(--accent-light);color:var(--accent);border-color:var(--accent)}
+.r-easy{background:var(--blue-light);color:var(--blue);border-color:var(--blue)}
+.rating-btn:hover{opacity:.8;transform:translateY(-1px)}
+.vocab-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vocab-item{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;transition:background .15s}
+.vocab-item:hover{background:var(--surface2)}
+.vocab-sv{font-weight:600;font-size:13px}
+.vocab-en{font-size:12px;color:var(--text2)}
+.srs-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.srs-0{background:var(--blue)}.srs-1{background:var(--gold)}.srs-2{background:#74c4a0}.srs-3{background:var(--accent)}.srs-4{background:#b7dfc9}
+/* GRAMMAR */
+.grammar-unit{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;cursor:pointer;margin-bottom:10px}
+.unit-header{padding:14px 18px;display:flex;align-items:center;gap:12px;transition:background .15s}
+.unit-header:hover{background:var(--surface2)}
+.unit-num{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0}
+.unit-info{flex:1}
+.unit-name{font-weight:600;font-size:14px;margin-bottom:1px}
+.unit-sub{font-size:11px;color:var(--text2)}
+.unit-body{display:none;padding:0 18px 18px;border-top:1px solid var(--border)}
+.unit-body.open{display:block}
+.rule-box{background:var(--surface2);border-radius:10px;padding:14px;margin:12px 0}
+.rule-title{font-weight:600;font-size:12px;margin-bottom:7px;color:var(--accent)}
+.rule-text{font-size:13px;line-height:1.7}
+.rule-text .sv{font-weight:600;color:var(--accent2)}
+.rule-text .en{color:var(--text2);font-style:italic}
+.examples-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}
+.example-card{background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:9px 12px}
+.ex-sv{font-size:13px;font-weight:500;margin-bottom:2px}
+.ex-en{font-size:11px;color:var(--text2);font-style:italic}
+.quiz-q{font-size:13px;font-weight:500;margin:12px 0 10px}
+.quiz-options{display:flex;flex-direction:column;gap:7px}
+.quiz-opt{padding:9px 13px;border-radius:7px;border:1px solid var(--border);background:var(--surface);font-size:13px;cursor:pointer;transition:all .15s;text-align:left;font-family:'DM Sans',sans-serif}
+.quiz-opt:hover{background:var(--surface2)}
+.quiz-opt.correct{background:var(--accent-light);border-color:var(--accent);color:var(--accent)}
+.quiz-opt.wrong{background:var(--accent2-light);border-color:var(--accent2);color:var(--accent2)}
+.quiz-feedback{font-size:12px;margin-top:9px;padding:9px 12px;border-radius:7px;display:none}
+.feedback-correct{background:var(--accent-light);color:var(--accent);display:block}
+.feedback-wrong{background:var(--accent2-light);color:var(--accent2);display:block}
+/* CONVERSATION */
+.scenario-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.scenario-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;cursor:pointer;transition:all .18s}
+.scenario-card:hover,.scenario-card.active{border-color:var(--gold);background:var(--gold-light)}
+.scenario-icon{font-size:26px;margin-bottom:7px}
+.scenario-title{font-weight:600;font-size:13px;margin-bottom:2px}
+.scenario-desc{font-size:11px;color:var(--text2)}
+.chat-window{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;display:none}
+.chat-window.active{display:block}
+.chat-header{background:var(--surface2);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;gap:9px}
+.chat-avatar{width:34px;height:34px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:16px}
+.chat-name{font-weight:600;font-size:13px}
+.chat-role{font-size:11px;color:var(--text2)}
+.chat-messages{padding:14px;min-height:240px;max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:78%}
+.msg.ai{align-self:flex-start}
+.msg.user{align-self:flex-end}
+.msg-bubble{padding:9px 13px;border-radius:13px;font-size:13px;line-height:1.5}
+.msg.ai .msg-bubble{background:var(--surface2);border-bottom-left-radius:3px}
+.msg.user .msg-bubble{background:var(--accent);color:#fff;border-bottom-right-radius:3px}
+.msg-correction{font-size:12px;color:var(--accent2);margin-top:4px;padding:6px 9px;background:var(--accent2-light);border-radius:7px;line-height:1.5}
+.msg-name{font-size:10px;color:var(--text2);margin-bottom:2px}
+.chat-input-row{border-top:1px solid var(--border);padding:11px 14px;display:flex;gap:9px;align-items:center}
+.chat-input{flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:9px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;background:var(--bg);color:var(--text);transition:border-color .15s}
+.chat-input:focus{border-color:var(--accent)}
+.chat-send{padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:9px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:opacity .15s}
+.chat-send:hover{opacity:.85}
+.chat-send:disabled{opacity:.4;cursor:not-allowed}
+/* PROGRESS */
+.progress-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;text-align:center}
+.stat-big{font-family:'DM Serif Display',serif;font-size:32px;margin-bottom:4px}
+.stat-label{font-size:11px;color:var(--text2)}
+.heatmap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:18px}
+.heatmap-title{font-weight:600;font-size:13px;margin-bottom:12px}
+.heatmap-grid{display:flex;gap:3px;flex-wrap:wrap}
+.hm-cell{width:16px;height:16px;border-radius:3px;cursor:pointer;transition:transform .1s}
+.hm-cell:hover{transform:scale(1.2)}
+.hm-0{background:var(--surface2)}.hm-1{background:#b7dfc9}.hm-2{background:#74c4a0}.hm-3{background:#3a9e75}.hm-4{background:var(--accent)}
+.review-list{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.review-item{display:flex;align-items:center;padding:11px 16px;border-bottom:1px solid var(--border);gap:10px}
+.review-item:last-child{border-bottom:none}
+.review-word{font-weight:600;font-size:13px;flex:1}
+.review-due{font-size:11px;color:var(--text2)}
+.review-level{font-size:11px;padding:2px 7px;border-radius:20px}
+/* SETTINGS */
+.settings-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:16px}
+.settings-row{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.settings-row:last-child{border-bottom:none}
+.settings-label{font-size:13px;font-weight:500}
+.settings-desc{font-size:11px;color:var(--text2);margin-top:2px}
+.settings-input{padding:7px 11px;border:1px solid var(--border);border-radius:8px;font-size:12px;font-family:'DM Sans',sans-serif;outline:none;background:var(--bg);color:var(--text);width:220px}
+.settings-input:focus{border-color:var(--accent)}
+/* LOADING */
+.loading-dots{display:inline-flex;gap:3px;align-items:center}
+.loading-dots span{width:5px;height:5px;border-radius:50%;background:var(--text2);animation:dot-bounce .9s infinite}
+.loading-dots span:nth-child(2){animation-delay:.15s}
+.loading-dots span:nth-child(3){animation-delay:.3s}
+@keyframes dot-bounce{0%,80%,100%{transform:translateY(0);opacity:.5}40%{transform:translateY(-4px);opacity:1}}
+/* UTIL */
+.btn{padding:8px 18px;border-radius:9px;font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;transition:all .15s}
+.btn:hover{background:var(--surface2)}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-primary:hover{opacity:.88;background:var(--accent)}
+.info-box{border-radius:10px;padding:11px 14px;font-size:12px;margin-bottom:14px;line-height:1.5}
+.info-gold{background:var(--gold-light);border:1px solid var(--gold);color:var(--gold)}
+.info-green{background:var(--accent-light);border:1px solid var(--accent);color:var(--accent)}
+.info-blue{background:var(--blue-light);border:1px solid var(--blue);color:var(--blue)}
+.section-sub{font-size:12px;color:var(--text2);margin-bottom:10px;font-weight:600}
+@media(max-width:600px){
+  .module-grid,.vocab-list,.examples-grid,.scenario-grid,.progress-grid{grid-template-columns:1fr}
+  .nav-tab{padding:5px 8px;font-size:12px}
+  .card-swedish{font-size:30px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Svenska <span id="nav-sub">學瑞典文</span> <span class="sync-dot" id="sync-dot" title="Sync status"></span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showView('home',this)">🏠</button>
+    <button class="nav-tab" onclick="showView('vocab',this)" data-zh="單字" data-en="Vocab">單字</button>
+    <button class="nav-tab" onclick="showView('grammar',this)" data-zh="文法" data-en="Grammar">文法</button>
+    <button class="nav-tab" onclick="showView('convo',this)" data-zh="對話" data-en="Convo">對話</button>
+    <button class="nav-tab" onclick="showView('progress',this)" data-zh="進度" data-en="Progress">進度</button>
+    <button class="nav-tab" onclick="showView('settings',this)">⚙️</button>
+  </div>
+  <div class="lang-toggle">
+    <button class="lang-btn active" onclick="setLang('zh',this)">中</button>
+    <button class="lang-btn" onclick="setLang('en',this)">EN</button>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div class="view active" id="view-home">
+  <div class="home-header">
+    <h1 data-zh="今天，繼續學瑞典文。" data-en="Keep learning Swedish.">今天，繼續學瑞典文。</h1>
+    <p data-zh="距離你去斯德哥爾摩，每天都在縮短。" data-en="Every day counts before Stockholm.">距離你去斯德哥爾摩，每天都在縮短。</p>
+  </div>
+  <div class="streak-bar">
+    <div><div class="streak-num" id="home-streak">0</div><div class="streak-label" data-zh="連續天數 🔥" data-en="day streak 🔥">連續天數 🔥</div></div>
+    <div class="streak-divider"></div>
+    <div class="stat-mini"><div class="n" id="home-due">0</div><div class="l" data-zh="待複習" data-en="to review">待複習</div></div>
+    <div class="stat-mini"><div class="n" id="home-total">0</div><div class="l" data-zh="已學單字" data-en="words learned">已學單字</div></div>
+    <div class="stat-mini"><div class="n" id="home-grammar">0/8</div><div class="l" data-zh="文法單元" data-en="grammar units">文法單元</div></div>
+  </div>
+  <div class="module-grid">
+    <div class="module-card vocab" onclick="showView('vocab',document.querySelectorAll('.nav-tab')[1])">
+      <div class="module-icon">📚</div>
+      <div class="module-title" data-zh="單字 SRS" data-en="Vocabulary SRS">單字 SRS</div>
+      <div class="module-desc" data-zh="間隔重複演算法，191 個 Folkets Lexikon 詞條，涵蓋 9 個生活情境。" data-en="Spaced repetition with 191 Folkets Lexikon words across 9 real-life contexts.">間隔重複演算法，191 個 Folkets Lexikon 詞條，涵蓋 9 個生活情境。</div>
+      <div class="module-badge badge-green" id="badge-due">0 個待複習</div>
+    </div>
+    <div class="module-card grammar" onclick="showView('grammar',document.querySelectorAll('.nav-tab')[2])">
+      <div class="module-icon">📖</div>
+      <div class="module-title" data-zh="文法模組" data-en="Grammar">文法模組</div>
+      <div class="module-desc" data-zh="系統性學習 en/ett、V2 語序、動詞變化等 8 個關鍵規則。" data-en="Learn en/ett, V2 word order, verb conjugation — 8 units total.">系統性學習 en/ett、V2 語序、動詞變化等 8 個關鍵規則。</div>
+      <div class="module-badge badge-red" data-zh="8 個單元" data-en="8 units">8 個單元</div>
+    </div>
+    <div class="module-card convo" onclick="showView('convo',document.querySelectorAll('.nav-tab')[3])">
+      <div class="module-icon">💬</div>
+      <div class="module-title" data-zh="AI 對話練習" data-en="AI Conversation">AI 對話練習</div>
+      <div class="module-desc" data-zh="用瑞典文和 AI 角色對話，即時糾錯。" data-en="Practice with an AI character, get instant corrections.">用瑞典文和 AI 角色對話，即時糾錯。</div>
+      <div class="module-badge badge-gold" data-zh="4 個情境" data-en="4 scenarios">4 個情境</div>
+    </div>
+    <div class="module-card progress" onclick="showView('progress',document.querySelectorAll('.nav-tab')[4])">
+      <div class="module-icon">📊</div>
+      <div class="module-title" data-zh="學習進度" data-en="Progress">學習進度</div>
+      <div class="module-desc" data-zh="熱力圖追蹤每日學習，查看單字熟悉度。進度同步到 Firebase。" data-en="Daily heatmap and word mastery levels, synced to Firebase.">熱力圖追蹤每日學習，查看單字熟悉度。進度同步到 Firebase。</div>
+      <div class="module-badge badge-blue" id="badge-streak">0 天連續</div>
+    </div>
+  </div>
+</div>
+
+<!-- VOCAB -->
+<div class="view" id="view-vocab">
+  <div class="section-header">
+    <div class="section-title" data-zh="單字複習" data-en="Vocabulary">單字複習</div>
+    <button class="btn btn-primary" onclick="nextCard()" data-zh="下一張 →" data-en="Next →">下一張 →</button>
+  </div>
+  <div class="category-tabs" id="cat-tabs"></div>
+  <div class="flashcard" id="flashcard" onclick="flipCard()">
+    <div class="card-counter" id="card-counter">1 / 1</div>
+    <div class="card-pos" id="card-pos"></div>
+    <div class="card-swedish" id="card-swedish"></div>
+    <div class="card-translation" id="card-translation"></div>
+    <div class="card-example" id="card-example"></div>
+    <div class="card-hint" id="card-hint">點擊翻面</div>
+  </div>
+  <div class="rating-row" id="rating-row" style="display:none">
+    <button class="rating-btn r-again" onclick="rateCard(0)" data-zh="再學" data-en="Again">再學</button>
+    <button class="rating-btn r-hard"  onclick="rateCard(1)" data-zh="有點難" data-en="Hard">有點難</button>
+    <button class="rating-btn r-good"  onclick="rateCard(3)" data-zh="認識了" data-en="Good">認識了</button>
+    <button class="rating-btn r-easy"  onclick="rateCard(4)" data-zh="很熟悉" data-en="Easy">很熟悉</button>
+  </div>
+  <div class="section-sub" data-zh="本類別單字列表" data-en="Word list">本類別單字列表</div>
+  <div class="vocab-list" id="vocab-list"></div>
+</div>
+
+<!-- GRAMMAR -->
+<div class="view" id="view-grammar">
+  <div class="section-header">
+    <div class="section-title" data-zh="文法單元" data-en="Grammar">文法單元</div>
+  </div>
+  <div id="grammar-units"></div>
+</div>
+
+<!-- CONVERSATION -->
+<div class="view" id="view-convo">
+  <div class="section-header">
+    <div class="section-title" data-zh="對話練習" data-en="Conversation">對話練習</div>
+  </div>
+  <div class="info-box info-gold" id="api-status-box">💡 <span id="api-status-text" data-zh="請在設定中輸入 Anthropic API 金鑰以開啟對話功能。" data-en="Add your Anthropic API key in Settings to enable conversation.">請在設定中輸入 Anthropic API 金鑰以開啟對話功能。</span></div>
+  <div class="scenario-grid" id="scenario-grid"></div>
+  <div class="chat-window" id="chat-window">
+    <div class="chat-header">
+      <div class="chat-avatar" id="chat-avatar"></div>
+      <div><div class="chat-name" id="chat-name"></div><div class="chat-role" id="chat-role"></div></div>
+      <button class="btn" style="margin-left:auto;font-size:12px" onclick="closeChatWindow()" data-zh="結束" data-en="End">結束</button>
+    </div>
+    <div class="chat-messages" id="chat-messages"></div>
+    <div class="chat-input-row">
+      <input class="chat-input" id="chat-input" placeholder="Skriv på svenska..." onkeydown="if(event.key==='Enter')sendMessage()">
+      <button class="chat-send" id="chat-send" onclick="sendMessage()" data-zh="送出" data-en="Send">送出</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROGRESS -->
+<div class="view" id="view-progress">
+  <div class="section-header">
+    <div class="section-title" data-zh="學習進度" data-en="Progress">學習進度</div>
+  </div>
+  <div class="progress-grid">
+    <div class="stat-card"><div class="stat-big" style="color:var(--gold)" id="prog-streak">0</div><div class="stat-label" data-zh="連續學習天數" data-en="Day streak">連續學習天數</div></div>
+    <div class="stat-card"><div class="stat-big" style="color:var(--accent)" id="prog-total">0</div><div class="stat-label" data-zh="已學單字" data-en="Words learned">已學單字</div></div>
+    <div class="stat-card"><div class="stat-big" style="color:var(--blue)" id="prog-mastered">0</div><div class="stat-label" data-zh="已熟悉單字" data-en="Mastered">已熟悉單字</div></div>
+  </div>
+  <div class="heatmap">
+    <div class="heatmap-title" data-zh="過去 60 天學習記錄" data-en="Last 60 days">過去 60 天學習記錄</div>
+    <div class="heatmap-grid" id="heatmap-grid"></div>
+  </div>
+  <div class="section-sub" data-zh="即將到期的複習" data-en="Upcoming reviews">即將到期的複習</div>
+  <div class="review-list" id="review-list"></div>
+</div>
+
+<!-- SETTINGS -->
+<div class="view" id="view-settings">
+  <div class="section-header">
+    <div class="section-title" data-zh="設定" data-en="Settings">設定</div>
+  </div>
+
+  <div class="section-sub" data-zh="API 金鑰" data-en="API Key">API 金鑰</div>
+  <div class="settings-section" style="margin-bottom:20px">
+    <div class="settings-row">
+      <div><div class="settings-label">Anthropic API Key</div><div class="settings-desc" data-zh="用於 AI 對話練習功能。金鑰只儲存在本機或 Firebase。" data-en="Used for AI conversation. Stored locally or in Firebase.">用於 AI 對話練習功能。金鑰只儲存在本機或 Firebase。</div></div>
+      <input type="password" class="settings-input" id="setting-apikey" placeholder="sk-ant-...">
+    </div>
+    <div class="settings-row" style="justify-content:flex-end;gap:8px">
+      <button class="btn btn-primary" onclick="saveApiKey()" data-zh="儲存金鑰" data-en="Save Key">儲存金鑰</button>
+    </div>
+  </div>
+
+  <div class="section-sub" data-zh="Firebase 雲端同步" data-en="Firebase Sync">Firebase 雲端同步</div>
+  <div class="info-box info-blue" style="margin-bottom:12px" data-zh="設定 Firebase 後，你的學習進度會在所有裝置（電腦、手機）自動同步。設定步驟：1. 到 console.firebase.google.com 建立專案 2. 新增 Web App 取得 config 3. 貼上下方設定" data-en="After setting up Firebase, your progress syncs across all devices. Steps: 1. Go to console.firebase.google.com and create a project 2. Add a Web App to get the config 3. Paste the config below">設定 Firebase 後，你的學習進度會在所有裝置（電腦、手機）自動同步。設定步驟：1. 到 console.firebase.google.com 建立專案 2. 新增 Web App 取得 config 3. 貼上下方設定</div>
+  <div class="settings-section" style="margin-bottom:20px">
+    <div class="settings-row"><div><div class="settings-label">API Key</div></div><input class="settings-input" id="fb-apikey" placeholder="AIzaSy..." value="AIzaSyBlrBjvet5Yn2g28XVw5T_3Q8Oz9st-EBk"></div>
+    <div class="settings-row"><div><div class="settings-label">Auth Domain</div></div><input class="settings-input" id="fb-authdomain" placeholder="your-app.firebaseapp.com" value="svenska-40ceb.firebaseapp.com"></div>
+    <div class="settings-row"><div><div class="settings-label">Project ID</div></div><input class="settings-input" id="fb-projectid" placeholder="your-app-id" value="svenska-40ceb"></div>
+    <div class="settings-row" style="justify-content:space-between">
+      <div id="fb-status" style="font-size:12px;color:var(--text2)" data-zh="尚未設定" data-en="Not configured">尚未設定</div>
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="testFirebase()" data-zh="測試連線" data-en="Test">測試連線</button>
+        <button class="btn btn-primary" onclick="saveFirebaseConfig()" data-zh="儲存設定" data-en="Save">儲存設定</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-sub" data-zh="重置學習進度" data-en="Reset Progress">重置學習進度</div>
+  <div class="settings-section">
+    <div class="settings-row">
+      <div><div class="settings-label" data-zh="清除所有進度" data-en="Clear all progress">清除所有進度</div><div class="settings-desc" data-zh="刪除本機儲存的所有 SRS 進度資料，無法復原。" data-en="Deletes all locally stored SRS data. Cannot be undone.">刪除本機儲存的所有 SRS 進度資料，無法復原。</div></div>
+      <button class="btn" style="color:var(--accent2);border-color:var(--accent2)" onclick="resetProgress()" data-zh="重置" data-en="Reset">重置</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// VOCAB DATA (from Folkets Lexikon CC BY-SA 2.5)
+// ═══════════════════════════════════════
+const FOLKETS_VOCAB = {"daily":[{"sv":"hej","en":"hello / hi","type":"interjection","ex":"Hej! Hur mår du? (Hello! How are you?)"},{"sv":"hejdå","en":"goodbye","type":"interjection","ex":"Hejdå och ha det bra! (Goodbye and take care!)"},{"sv":"tack","en":"thank you","type":"interjection","ex":"Tack så mycket! (Thank you very much!)"},{"sv":"förlåt","en":"sorry / excuse me","type":"interjection","ex":"Förlåt, kan du hjälpa mig? (Sorry, can you help me?)"},{"sv":"snälla","en":"please (polite)","type":"adverb","ex":"Kan du snälla hjälpa mig? (Can you please help me?)"},{"sv":"ja","en":"yes","type":"interjection","ex":"Ja, det stämmer. (Yes, that's right.)"},{"sv":"nej","en":"no","type":"interjection","ex":"Nej tack, jag är mätt. (No thanks, I'm full.)"},{"sv":"idag","en":"today","type":"adverb","ex":"Vad gör du idag? (What are you doing today?)"},{"sv":"imorgon","en":"tomorrow","type":"adverb","ex":"Vi ses imorgon. (See you tomorrow.)"},{"sv":"igår","en":"yesterday","type":"adverb","ex":"Igår var det kallt. (Yesterday it was cold.)"},{"sv":"nu","en":"now","type":"adverb","ex":"Jag måste gå nu. (I have to go now.)"},{"sv":"sedan","en":"then / later","type":"adverb","ex":"Vi äter och sedan går vi. (We eat and then we go.)"},{"sv":"ofta","en":"often","type":"adverb","ex":"Jag dricker ofta kaffe. (I often drink coffee.)"},{"sv":"alltid","en":"always","type":"adverb","ex":"Han är alltid trött. (He is always tired.)"},{"sv":"aldrig","en":"never","type":"adverb","ex":"Jag äter aldrig kött. (I never eat meat.)"},{"sv":"lite","en":"a little","type":"adverb","ex":"Jag förstår lite svenska. (I understand a little Swedish.)"},{"sv":"mycket","en":"a lot / very","type":"adverb","ex":"Det är mycket varmt idag. (It is very warm today.)"},{"sv":"stor","en":"big / large","type":"adjective","ex":"Det är ett stort problem. (It is a big problem.)"},{"sv":"liten","en":"small","type":"adjective","ex":"En liten katt sitter på bordet. (A small cat sits on the table.)"},{"sv":"bra","en":"good / well","type":"adjective","ex":"Det är bra! (That's good!)"},{"sv":"dålig","en":"bad","type":"adjective","ex":"Vädret är dåligt idag. (The weather is bad today.)"},{"sv":"ny","en":"new","type":"adjective","ex":"Jag har en ny telefon. (I have a new phone.)"},{"sv":"gammal","en":"old","type":"adjective","ex":"Det är en gammal bok. (It is an old book.)"},{"sv":"gratis","en":"free (no cost)","type":"adjective","ex":"Är det gratis? (Is it free?)"},{"sv":"stängd","en":"closed","type":"adjective","ex":"Affären är stängd. (The shop is closed.)"},{"sv":"öppen","en":"open","type":"adjective","ex":"Biblioteket är öppet. (The library is open.)"},{"sv":"tid","en":"time","type":"ett-word","ex":"Jag har ingen tid. (I have no time.)"},{"sv":"dag","en":"day","type":"en-word","ex":"Ha en bra dag! (Have a good day!)"},{"sv":"vecka","en":"week","type":"en-word","ex":"Vi ses nästa vecka. (See you next week.)"},{"sv":"månad","en":"month","type":"en-word","ex":"Jag bor här i en månad. (I live here for a month.)"},{"sv":"år","en":"year","type":"ett-word","ex":"Jag studerar i ett år. (I study for one year.)"},{"sv":"telefon","en":"phone","type":"en-word","ex":"Kan jag ringa på din telefon? (Can I call on your phone?)"},{"sv":"pengar","en":"money","type":"plural","ex":"Jag har inga pengar. (I have no money.)"},{"sv":"nyckel","en":"key","type":"en-word","ex":"Jag har glömt min nyckel. (I forgot my key.)"},{"sv":"hjälp","en":"help","type":"en-word","ex":"Kan du hjälpa mig? (Can you help me?)"},{"sv":"problem","en":"problem","type":"ett-word","ex":"Det är inget problem. (It's no problem.)"},{"sv":"möte","en":"meeting","type":"ett-word","ex":"Jag har ett möte klockan två. (I have a meeting at two o'clock.)"},{"sv":"arbete","en":"work / job","type":"ett-word","ex":"Jag gillar mitt arbete. (I like my job.)"},{"sv":"hem","en":"home","type":"ett-word","ex":"Jag går hem nu. (I'm going home now.)"},{"sv":"namn","en":"name","type":"ett-word","ex":"Vad heter du? (What is your name?)"}],"transport":[{"sv":"tunnelbana","en":"subway / metro","type":"en-word","ex":"Jag tar tunnelbanan till jobbet. (I take the metro to work.)"},{"sv":"buss","en":"bus","type":"en-word","ex":"Bussen kommer om fem minuter. (The bus comes in five minutes.)"},{"sv":"spårvagn","en":"tram","type":"en-word","ex":"Spårvagnen är full. (The tram is full.)"},{"sv":"cykel","en":"bicycle","type":"en-word","ex":"Jag cyklar till universitetet. (I cycle to university.)"},{"sv":"tåg","en":"train","type":"ett-word","ex":"Tåget avgår klockan åtta. (The train departs at eight.)"},{"sv":"flyg","en":"flight / airplane","type":"ett-word","ex":"Flyget är försenat. (The flight is delayed.)"},{"sv":"hållplats","en":"bus/tram stop","type":"en-word","ex":"Var är närmaste hållplats? (Where is the nearest stop?)"},{"sv":"station","en":"station","type":"en-word","ex":"Centralstationen är stor. (The central station is big.)"},{"sv":"biljett","en":"ticket","type":"en-word","ex":"Jag behöver en biljett. (I need a ticket.)"},{"sv":"kort","en":"card (transport)","type":"ett-word","ex":"Mitt SL-kort fungerar inte. (My SL card doesn't work.)"},{"sv":"avgång","en":"departure","type":"en-word","ex":"Avgången är klockan nio. (The departure is at nine.)"},{"sv":"ankomst","en":"arrival","type":"en-word","ex":"Ankomsten är försenad. (The arrival is delayed.)"},{"sv":"riktning","en":"direction","type":"en-word","ex":"Åker du i rätt riktning? (Are you going in the right direction?)"},{"sv":"gata","en":"street","type":"en-word","ex":"Jag bor på den här gatan. (I live on this street.)"},{"sv":"korsning","en":"intersection","type":"en-word","ex":"Sväng vänster vid korsningen. (Turn left at the intersection.)"},{"sv":"parkering","en":"parking","type":"en-word","ex":"Det finns gratis parkering här. (There is free parking here.)"},{"sv":"taxi","en":"taxi","type":"en-word","ex":"Kan du beställa en taxi? (Can you order a taxi?)"},{"sv":"gå","en":"to walk","type":"verb","ex":"Jag går till affären. (I walk to the store.)"},{"sv":"åka","en":"to go (by transport)","type":"verb","ex":"Jag åker tunnelbana. (I go by metro.)"},{"sv":"köra","en":"to drive","type":"verb","ex":"Han kör bil. (He drives a car.)"}],"food":[{"sv":"fika","en":"coffee break (Swedish tradition)","type":"en-word","ex":"Ska vi ta en fika? (Shall we have a fika?)"},{"sv":"frukost","en":"breakfast","type":"en-word","ex":"Jag äter frukost varje dag. (I eat breakfast every day.)"},{"sv":"lunch","en":"lunch","type":"en-word","ex":"Vad äter du till lunch? (What do you eat for lunch?)"},{"sv":"middag","en":"dinner","type":"en-word","ex":"Vi äter middag klockan sex. (We eat dinner at six.)"},{"sv":"kaffe","en":"coffee","type":"ett-word","ex":"En kopp kaffe, tack. (A cup of coffee, please.)"},{"sv":"te","en":"tea","type":"ett-word","ex":"Jag vill ha ett glas te. (I would like a glass of tea.)"},{"sv":"vatten","en":"water","type":"ett-word","ex":"Ett glas vatten, tack. (A glass of water, please.)"},{"sv":"mjölk","en":"milk","type":"en-word","ex":"Jag dricker mjölk varje dag. (I drink milk every day.)"},{"sv":"bröd","en":"bread","type":"ett-word","ex":"Brödet är färskt. (The bread is fresh.)"},{"sv":"smör","en":"butter","type":"ett-word","ex":"Kan jag få lite smör? (Can I have some butter?)"},{"sv":"ost","en":"cheese","type":"en-word","ex":"Jag gillar ost. (I like cheese.)"},{"sv":"kött","en":"meat","type":"ett-word","ex":"Jag äter inte kött. (I don't eat meat.)"},{"sv":"fisk","en":"fish","type":"en-word","ex":"Fisk är nyttigt. (Fish is healthy.)"},{"sv":"grönsaker","en":"vegetables","type":"plural","ex":"Jag äter mycket grönsaker. (I eat a lot of vegetables.)"},{"sv":"frukt","en":"fruit","type":"en-word","ex":"Äpple är min favoritfrukt. (Apple is my favourite fruit.)"},{"sv":"ägg","en":"egg","type":"ett-word","ex":"Jag vill ha två ägg. (I would like two eggs.)"},{"sv":"socker","en":"sugar","type":"ett-word","ex":"Utan socker, tack. (Without sugar, please.)"},{"sv":"salt","en":"salt","type":"ett-word","ex":"Kan du ge mig saltet? (Can you pass me the salt?)"},{"sv":"meny","en":"menu","type":"en-word","ex":"Kan jag få menyn? (Can I have the menu?)"},{"sv":"notan","en":"the bill","type":"en-word","ex":"Kan vi få notan? (Can we have the bill?)"},{"sv":"allergi","en":"allergy","type":"en-word","ex":"Jag har en allergi mot nötter. (I have an allergy to nuts.)"},{"sv":"vegetarisk","en":"vegetarian","type":"adjective","ex":"Finns det vegetariska alternativ? (Are there vegetarian options?)"},{"sv":"mat","en":"food","type":"en-word","ex":"Maten smakar gott. (The food tastes good.)"},{"sv":"affär","en":"shop / store","type":"en-word","ex":"Affären öppnar klockan tio. (The shop opens at ten.)"},{"sv":"ICA","en":"ICA (major Swedish supermarket)","type":"proper noun","ex":"ICA är nära min lägenhet. (ICA is near my apartment.)"}],"university":[{"sv":"kurs","en":"course","type":"en-word","ex":"Jag läser en kurs i hälsoekonomi. (I'm taking a course in health economics.)"},{"sv":"bibliotek","en":"library","type":"ett-word","ex":"Biblioteket stänger klockan åtta. (The library closes at eight.)"},{"sv":"tentamen","en":"exam","type":"en-word","ex":"Jag har tentamen på fredag. (I have an exam on Friday.)"},{"sv":"studentkår","en":"student union","type":"en-word","ex":"Studentkåren arrangerar evenemang. (The student union organises events.)"},{"sv":"föreläsning","en":"lecture","type":"en-word","ex":"Föreläsningen börjar om tio minuter. (The lecture starts in ten minutes.)"},{"sv":"seminar","en":"seminar","type":"ett-word","ex":"Seminariet är på måndag. (The seminar is on Monday.)"},{"sv":"lärare","en":"teacher","type":"en-word","ex":"Läraren är väldigt hjälpsam. (The teacher is very helpful.)"},{"sv":"student","en":"student","type":"en-word","ex":"Jag är student vid KI. (I am a student at KI.)"},{"sv":"studentbostäder","en":"student housing","type":"plural","ex":"Studentbostäder är svårt att hitta. (Student housing is hard to find.)"},{"sv":"uppgift","en":"assignment / task","type":"en-word","ex":"Uppgiften är inlämnad. (The assignment is submitted.)"},{"sv":"betyg","en":"grade","type":"ett-word","ex":"Jag fick ett bra betyg. (I got a good grade.)"},{"sv":"schema","en":"schedule / timetable","type":"ett-word","ex":"Kan du skicka schemat? (Can you send the schedule?)"},{"sv":"campus","en":"campus","type":"ett-word","ex":"Campus är vackert på våren. (The campus is beautiful in spring.)"},{"sv":"klassrum","en":"classroom","type":"ett-word","ex":"Klassrummet är på tredje våningen. (The classroom is on the third floor.)"},{"sv":"läsa","en":"to study / to read","type":"verb","ex":"Jag läser medicin. (I study medicine.)"},{"sv":"skriva","en":"to write","type":"verb","ex":"Jag skriver en uppsats. (I am writing an essay.)"},{"sv":"lämna in","en":"to hand in","type":"verb","ex":"Jag måste lämna in uppgiften imorgon. (I must hand in the assignment tomorrow.)"},{"sv":"registrera","en":"to register","type":"verb","ex":"Jag måste registrera mig för kursen. (I must register for the course.)"},{"sv":"personnummer","en":"personal ID number","type":"ett-word","ex":"Du behöver ett personnummer. (You need a personal ID number.)"},{"sv":"CSN","en":"Swedish student loan board","type":"proper noun","ex":"Jag ansöker om CSN. (I'm applying for CSN student loans.)"}],"housing":[{"sv":"lägenhet","en":"apartment","type":"en-word","ex":"Jag söker en lägenhet i Stockholm. (I'm looking for an apartment in Stockholm.)"},{"sv":"hyra","en":"rent","type":"en-word","ex":"Hyran är ganska hög. (The rent is quite high.)"},{"sv":"hyresvärd","en":"landlord","type":"en-word","ex":"Min hyresvärd är snäll. (My landlord is kind.)"},{"sv":"korridor","en":"corridor / student dorm","type":"en-word","ex":"Jag bor i en korridor. (I live in a student corridor.)"},{"sv":"rum","en":"room","type":"ett-word","ex":"Mitt rum är litet men mysigt. (My room is small but cosy.)"},{"sv":"kök","en":"kitchen","type":"ett-word","ex":"Köket är gemensamt. (The kitchen is shared.)"},{"sv":"badrum","en":"bathroom","type":"ett-word","ex":"Badrummet är på bottenvåningen. (The bathroom is on the ground floor.)"},{"sv":"tvättmaskin","en":"washing machine","type":"en-word","ex":"Tvättstugan har tre tvättmaskiner. (The laundry room has three washing machines.)"},{"sv":"tvättstuga","en":"laundry room","type":"en-word","ex":"Jag bokar tvättstugan. (I book the laundry room.)"},{"sv":"sopor","en":"rubbish / trash","type":"plural","ex":"Var kastar man soporna? (Where do you throw the rubbish?)"},{"sv":"källsortering","en":"recycling","type":"en-word","ex":"Det finns källsortering i huset. (There is recycling in the building.)"},{"sv":"el","en":"electricity","type":"en-word","ex":"Ingår el i hyran? (Is electricity included in the rent?)"},{"sv":"internet","en":"internet","type":"ett-word","ex":"Finns det internet i lägenheten? (Is there internet in the apartment?)"},{"sv":"värme","en":"heating","type":"en-word","ex":"Värmen ingår i hyran. (Heating is included in the rent.)"},{"sv":"granne","en":"neighbour","type":"en-word","ex":"Min granne är trevlig. (My neighbour is friendly.)"},{"sv":"trappa","en":"staircase","type":"en-word","ex":"Hissen fungerar inte, ta trappan. (The lift doesn't work, take the stairs.)"},{"sv":"hiss","en":"elevator / lift","type":"en-word","ex":"Hissen är trasig. (The lift is broken.)"},{"sv":"hyreskontrakt","en":"rental contract","type":"ett-word","ex":"Jag skriver under hyreskontraktet. (I'm signing the rental contract.)"},{"sv":"deposition","en":"deposit","type":"en-word","ex":"Depositionen är tre månaders hyra. (The deposit is three months' rent.)"},{"sv":"Blocket","en":"Swedish classifieds website","type":"proper noun","ex":"Jag hittar lägenheter på Blocket. (I find apartments on Blocket.)"}],"social":[{"sv":"vän","en":"friend","type":"en-word","ex":"Hon är min bästa vän. (She is my best friend.)"},{"sv":"familj","en":"family","type":"en-word","ex":"Min familj bor i Taiwan. (My family lives in Taiwan.)"},{"sv":"kille","en":"guy / boyfriend","type":"en-word","ex":"Han är en trevlig kille. (He is a nice guy.)"},{"sv":"tjej","en":"girl / girlfriend","type":"en-word","ex":"Hon är en rolig tjej. (She is a funny girl.)"},{"sv":"fest","en":"party","type":"en-word","ex":"Det är fest på fredag. (There is a party on Friday.)"},{"sv":"träffa","en":"to meet","type":"verb","ex":"Vi ska träffas imorgon. (We will meet tomorrow.)"},{"sv":"prata","en":"to talk","type":"verb","ex":"Vi pratar mycket. (We talk a lot.)"},{"sv":"bjuda","en":"to invite","type":"verb","ex":"Jag bjuder dig på middag. (I invite you to dinner.)"},{"sv":"hälsa på","en":"to visit","type":"verb","ex":"Jag hälsar på mina vänner. (I visit my friends.)"},{"sv":"rolig","en":"fun / funny","type":"adjective","ex":"Det var roligt! (That was fun!)"},{"sv":"tråkig","en":"boring","type":"adjective","ex":"Filmen var tråkig. (The film was boring.)"},{"sv":"trött","en":"tired","type":"adjective","ex":"Jag är så trött. (I am so tired.)"},{"sv":"glad","en":"happy","type":"adjective","ex":"Jag är glad idag. (I am happy today.)"},{"sv":"ledsen","en":"sad","type":"adjective","ex":"Varför är du ledsen? (Why are you sad?)"},{"sv":"sjuk","en":"sick","type":"adjective","ex":"Jag är sjuk idag. (I am sick today.)"}],"numbers_time":[{"sv":"en/ett","en":"one","type":"number","ex":"Jag vill ha en kopp. (I want one cup.)"},{"sv":"två","en":"two","type":"number","ex":"Jag behöver två biljetter. (I need two tickets.)"},{"sv":"tre","en":"three","type":"number","ex":"Det tar tre dagar. (It takes three days.)"},{"sv":"fyra","en":"four","type":"number","ex":"Vi är fyra personer. (We are four people.)"},{"sv":"fem","en":"five","type":"number","ex":"Fem minuter kvar. (Five minutes left.)"},{"sv":"sex","en":"six","type":"number","ex":"Klockan är sex. (It is six o'clock.)"},{"sv":"sju","en":"seven","type":"number","ex":"Jag arbetar sju timmar om dagen. (I work seven hours a day.)"},{"sv":"åtta","en":"eight","type":"number","ex":"Mötet är klockan åtta. (The meeting is at eight.)"},{"sv":"nio","en":"nine","type":"number","ex":"Tåget avgår klockan nio. (The train departs at nine.)"},{"sv":"tio","en":"ten","type":"number","ex":"Det kostar tio kronor. (It costs ten kronor.)"},{"sv":"tjugo","en":"twenty","type":"number","ex":"Tjugo minuter till. (Twenty more minutes.)"},{"sv":"hundra","en":"hundred","type":"number","ex":"Det kostar hundra kronor. (It costs one hundred kronor.)"},{"sv":"måndag","en":"Monday","type":"en-word","ex":"Vi ses på måndag. (See you on Monday.)"},{"sv":"tisdag","en":"Tuesday","type":"en-word","ex":"Mötet är på tisdag. (The meeting is on Tuesday.)"},{"sv":"onsdag","en":"Wednesday","type":"en-word","ex":"Onsdagar jobbar jag hemifrån. (On Wednesdays I work from home.)"},{"sv":"torsdag","en":"Thursday","type":"en-word","ex":"Torsdagskväll är ledig. (Thursday evening is free.)"},{"sv":"fredag","en":"Friday","type":"en-word","ex":"Fredag är min favoritdag. (Friday is my favourite day.)"},{"sv":"lördag","en":"Saturday","type":"en-word","ex":"På lördag ska vi fika. (On Saturday we'll have fika.)"},{"sv":"söndag","en":"Sunday","type":"en-word","ex":"Söndag är en vilodag. (Sunday is a rest day.)"},{"sv":"klocka","en":"clock / time","type":"en-word","ex":"Vad är klockan? (What time is it?)"},{"sv":"timme","en":"hour","type":"en-word","ex":"Det tar en timme. (It takes one hour.)"},{"sv":"minut","en":"minute","type":"en-word","ex":"Vänta fem minuter. (Wait five minutes.)"},{"sv":"morgon","en":"morning","type":"en-word","ex":"God morgon! (Good morning!)"},{"sv":"kväll","en":"evening","type":"en-word","ex":"God kväll! (Good evening!)"},{"sv":"natt","en":"night","type":"en-word","ex":"God natt! (Good night!)"}],"health":[{"sv":"sjukhus","en":"hospital","type":"ett-word","ex":"Jag måste gå till sjukhuset. (I must go to the hospital.)"},{"sv":"läkare","en":"doctor","type":"en-word","ex":"Jag behöver träffa en läkare. (I need to see a doctor.)"},{"sv":"apotek","en":"pharmacy","type":"ett-word","ex":"Apoteket är öppet dygnet runt. (The pharmacy is open 24 hours.)"},{"sv":"medicin","en":"medicine","type":"en-word","ex":"Jag tar medicin varje dag. (I take medicine every day.)"},{"sv":"1177","en":"Swedish health advice line","type":"proper noun","ex":"Ring 1177 för sjukvårdsrådgivning. (Call 1177 for health advice.)"},{"sv":"ont","en":"pain / ache","type":"adjective","ex":"Jag har ont i magen. (I have a stomach ache.)"},{"sv":"feber","en":"fever","type":"en-word","ex":"Jag har feber. (I have a fever.)"},{"sv":"hosta","en":"cough","type":"en-word","ex":"Jag har en jobbig hosta. (I have a bad cough.)"},{"sv":"förkylning","en":"cold (illness)","type":"en-word","ex":"Jag har en förkylning. (I have a cold.)"},{"sv":"allergi","en":"allergy","type":"en-word","ex":"Jag är allergisk mot pollen. (I am allergic to pollen.)"},{"sv":"försäkring","en":"insurance","type":"en-word","ex":"Har du sjukförsäkring? (Do you have health insurance?)"},{"sv":"recept","en":"prescription","type":"ett-word","ex":"Jag behöver ett recept. (I need a prescription.)"}],"weather":[{"sv":"väder","en":"weather","type":"ett-word","ex":"Hur är vädret idag? (What is the weather like today?)"},{"sv":"sol","en":"sun","type":"en-word","ex":"Det är sol idag. (It is sunny today.)"},{"sv":"regn","en":"rain","type":"ett-word","ex":"Det regnar ute. (It is raining outside.)"},{"sv":"snö","en":"snow","type":"en-word","ex":"Det snöar! (It is snowing!)"},{"sv":"vind","en":"wind","type":"en-word","ex":"Det blåser mycket. (It is very windy.)"},{"sv":"kallt","en":"cold","type":"adjective","ex":"Det är kallt ute. (It is cold outside.)"},{"sv":"varmt","en":"warm","type":"adjective","ex":"Det är varmt idag. (It is warm today.)"},{"sv":"mulet","en":"cloudy / overcast","type":"adjective","ex":"Det är mulet och grått. (It is cloudy and grey.)"},{"sv":"vår","en":"spring","type":"en-word","ex":"Jag älskar våren i Sverige. (I love spring in Sweden.)"},{"sv":"sommar","en":"summer","type":"en-word","ex":"Sommaren är kort i Sverige. (Summer is short in Sweden.)"},{"sv":"höst","en":"autumn","type":"en-word","ex":"Hösten är vacker med färgglada löv. (Autumn is beautiful with colourful leaves.)"},{"sv":"vinter","en":"winter","type":"en-word","ex":"Vintern är lång och mörk. (Winter is long and dark.)"},{"sv":"grad","en":"degree (temperature)","type":"en-word","ex":"Det är minus tio grader. (It is minus ten degrees.)"},{"sv":"jacka","en":"jacket","type":"en-word","ex":"Ta med en jacka, det är kallt. (Bring a jacket, it is cold.)"}]};
+
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+let lang = 'zh';
+let currentCat = 'daily';
+let currentIdx = 0;
+let cardFlipped = false;
+let currentCard = null;
+let currentScenario = null;
+let chatHistory = [];
+let apiKey = '';
+let firebaseDB = null;
+let userId = null;
+
+const CAT_META = {
+  daily:       { zh:'日常生活', en:'Daily life' },
+  transport:   { zh:'交通',     en:'Transport' },
+  food:        { zh:'食物',     en:'Food' },
+  university:  { zh:'大學校園', en:'University' },
+  housing:     { zh:'租房',     en:'Housing' },
+  social:      { zh:'社交',     en:'Social' },
+  numbers_time:{ zh:'數字/時間',en:'Numbers & Time' },
+  health:      { zh:'健康',     en:'Health' },
+  weather:     { zh:'天氣',     en:'Weather' },
+};
+
+// SRS state: { [cat_idx]: { level: 0-4, lastSeen: timestamp, due: bool } }
+let srsState = {};
+
+// Activity log: { [dateStr]: count }
+let activityLog = {};
+
+let streak = 0;
+
+// ═══════════════════════════════════════
+// PERSISTENCE — localStorage + Firebase
+// ═══════════════════════════════════════
+function getStorageKey(k){ return 'svenska_' + k; }
+
+function saveLocal(){
+  try {
+    localStorage.setItem(getStorageKey('srs'), JSON.stringify(srsState));
+    localStorage.setItem(getStorageKey('activity'), JSON.stringify(activityLog));
+    localStorage.setItem(getStorageKey('streak'), streak);
+  } catch(e){}
+}
+
+function loadLocal(){
+  try {
+    const s = localStorage.getItem(getStorageKey('srs'));
+    if(s) srsState = JSON.parse(s);
+    const a = localStorage.getItem(getStorageKey('activity'));
+    if(a) activityLog = JSON.parse(a);
+    const st = localStorage.getItem(getStorageKey('streak'));
+    if(st) streak = parseInt(st) || 0;
+    const ak = localStorage.getItem(getStorageKey('apikey'));
+    if(ak) apiKey = ak;
+    const fbconf = localStorage.getItem(getStorageKey('fbconfig'));
+    if(fbconf) {
+      const conf = JSON.parse(fbconf);
+      document.getElementById('fb-apikey').value = conf.apiKey || '';
+      document.getElementById('fb-authdomain').value = conf.authDomain || '';
+      document.getElementById('fb-projectid').value = conf.projectId || '';
+      initFirebase(conf);
+    }
+  } catch(e){}
+}
+
+function initSRS(){
+  Object.keys(FOLKETS_VOCAB).forEach(cat => {
+    FOLKETS_VOCAB[cat].forEach((w,i) => {
+      const key = cat+'_'+i;
+      if(!srsState[key]) srsState[key] = { level:0, lastSeen:0, due:true };
+    });
+  });
+}
+
+function setSyncDot(state){
+  const dot = document.getElementById('sync-dot');
+  dot.className = 'sync-dot ' + state;
+}
+
+// ═══════════════════════════════════════
+// FIREBASE
+// ═══════════════════════════════════════
+function initFirebase(config){
+  // Use hardcoded config if no config passed
+  if(!config || !config.apiKey) {
+    config = {
+      apiKey: "AIzaSyBlrBjvet5Yn2g28XVw5T_3Q8Oz9st-EBk",
+      authDomain: "svenska-40ceb.firebaseapp.com",
+      databaseURL: "https://svenska-40ceb-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "svenska-40ceb",
+    };
+  }
+  if(!config.apiKey || !config.projectId) return;
+  // Load Firebase SDK dynamically
+  if(window.firebase) { connectFirebase(config); return; }
+  const s1 = document.createElement('script');
+  s1.src = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js';
+  s1.onload = () => {
+    const s2 = document.createElement('script');
+    s2.src = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js';
+    s2.onload = () => connectFirebase(config);
+    document.head.appendChild(s2);
+  };
+  document.head.appendChild(s1);
+}
+
+function connectFirebase(config){
+  try {
+    if(!firebase.apps || !firebase.apps.length) {
+      firebase.initializeApp(config);
+    }
+    firebaseDB = firebase.database();
+    
+    // Get or create a persistent user ID
+    let uid = localStorage.getItem(getStorageKey('uid'));
+    if(!uid){ uid = 'user_' + Math.random().toString(36).slice(2); localStorage.setItem(getStorageKey('uid'), uid); }
+    userId = uid;
+
+    setSyncDot('syncing');
+    document.getElementById('fb-status').textContent = lang==='zh' ? '連接中...' : 'Connecting...';
+
+    // Test connection with a simple read
+    firebaseDB.ref('.info/connected').on('value', function(snap){
+      if(snap.val() === true){
+        setSyncDot('synced');
+        document.getElementById('fb-status').textContent = lang==='zh' ? '✓ 已連接' : '✓ Connected';
+        // Pull data from Firebase
+        firebaseDB.ref('users/'+userId).once('value').then(snap => {
+          const data = snap.val();
+          if(data){
+            if(data.srs) srsState = Object.assign({}, srsState, data.srs);
+            if(data.activity) activityLog = Object.assign({}, activityLog, data.activity);
+            if(data.streak) streak = data.streak;
+            updateAllStats();
+            renderProgress();
+          }
+          syncToFirebase();
+        }).catch(e => {
+          console.error('Firebase read error:', e);
+          setSyncDot('error');
+          document.getElementById('fb-status').textContent = lang==='zh' ? '✗ 讀取失敗：'+e.message : '✗ Read error: '+e.message;
+        });
+      } else {
+        setSyncDot('error');
+        document.getElementById('fb-status').textContent = lang==='zh' ? '✗ 無法連線' : '✗ Disconnected';
+      }
+    });
+  } catch(e) {
+    console.error('Firebase init error:', e);
+    setSyncDot('error');
+    document.getElementById('fb-status').textContent = lang==='zh' ? '✗ 初始化失敗：'+e.message : '✗ Init error: '+e.message;
+  }
+}
+
+function syncToFirebase(){
+  if(!firebaseDB || !userId) return;
+  setSyncDot('syncing');
+  firebaseDB.ref('users/'+userId).update({
+    srs: srsState,
+    activity: activityLog,
+    streak: streak,
+    lastSync: new Date().toISOString()
+  }).then(() => setSyncDot('synced')).catch(() => setSyncDot('error'));
+}
+
+function saveFirebaseConfig(){
+  const conf = {
+    apiKey: document.getElementById('fb-apikey').value.trim(),
+    authDomain: document.getElementById('fb-authdomain').value.trim(),
+    projectId: document.getElementById('fb-projectid').value.trim(),
+    databaseURL: 'https://' + document.getElementById('fb-projectid').value.trim() + '-default-rtdb.firebaseio.com',
+  };
+  if(!conf.apiKey || !conf.projectId) {
+    document.getElementById('fb-status').textContent = lang === 'zh' ? '請填入所有欄位' : 'Please fill all fields';
+    return;
+  }
+  localStorage.setItem(getStorageKey('fbconfig'), JSON.stringify(conf));
+  initFirebase(conf);
+}
+
+function testFirebase(){
+  const conf = {
+    apiKey: document.getElementById('fb-apikey').value.trim(),
+    authDomain: document.getElementById('fb-authdomain').value.trim(),
+    projectId: document.getElementById('fb-projectid').value.trim(),
+    databaseURL: 'https://' + document.getElementById('fb-projectid').value.trim() + '-default-rtdb.firebaseio.com',
+  };
+  document.getElementById('fb-status').textContent = lang === 'zh' ? '測試中...' : 'Testing...';
+  initFirebase(conf);
+}
+
+// ═══════════════════════════════════════
+// ACTIVITY / STREAK
+// ═══════════════════════════════════════
+function recordActivity(){
+  const today = new Date().toISOString().slice(0,10);
+  activityLog[today] = (activityLog[today] || 0) + 1;
+  recalcStreak();
+  saveLocal();
+  setTimeout(syncToFirebase, 2000);
+}
+
+function recalcStreak(){
+  let s = 0;
+  const today = new Date();
+  for(let i=0; i<365; i++){
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const key = d.toISOString().slice(0,10);
+    if(activityLog[key]) s++;
+    else if(i > 0) break;
+  }
+  streak = s;
+}
+
+// ═══════════════════════════════════════
+// STATS
+// ═══════════════════════════════════════
+function getDueCount(){
+  return Object.values(srsState).filter(s => s.due).length;
+}
+function getTotalLearned(){
+  return Object.values(srsState).filter(s => s.level > 0).length;
+}
+function getMastered(){
+  return Object.values(srsState).filter(s => s.level >= 4).length;
+}
+function getGrammarDone(){
+  return GRAMMAR_UNITS.filter(u => u.status === 'done').length;
+}
+
+function updateAllStats(){
+  const due = getDueCount();
+  const total = getTotalLearned();
+  const mastered = getMastered();
+  ['home-streak','prog-streak'].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=streak; });
+  ['home-due'].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=due; });
+  ['home-total','prog-total'].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=total; });
+  document.getElementById('prog-mastered').textContent = mastered;
+  document.getElementById('home-grammar').textContent = getGrammarDone()+'/8';
+  const badgeDue = document.getElementById('badge-due');
+  if(badgeDue) badgeDue.textContent = lang==='zh' ? due+'個待複習' : due+' due';
+  const badgeStreak = document.getElementById('badge-streak');
+  if(badgeStreak) badgeStreak.textContent = lang==='zh' ? streak+'天連續' : streak+'-day streak';
+}
+
+// ═══════════════════════════════════════
+// LANGUAGE
+// ═══════════════════════════════════════
+function setLang(l, btn){
+  lang = l;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('[data-zh]').forEach(el => {
+    el.textContent = el.getAttribute('data-'+l);
+  });
+  document.getElementById('card-hint').textContent = l==='zh' ? '點擊翻面' : 'Tap to reveal';
+  document.getElementById('nav-sub').textContent = l==='zh' ? '學瑞典文' : 'Learn Swedish';
+  renderCategories();
+  renderVocabList();
+  renderGrammarUnits();
+  renderScenarios();
+  updateAllStats();
+}
+
+// ═══════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════
+function showView(id, tabEl){
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  if(tabEl) tabEl.classList.add('active');
+  if(id==='vocab') initVocab();
+  if(id==='grammar') renderGrammarUnits();
+  if(id==='convo') { renderScenarios(); updateApiStatusBox(); }
+  if(id==='progress') renderProgress();
+  updateAllStats();
+}
+
+// ═══════════════════════════════════════
+// VOCAB
+// ═══════════════════════════════════════
+function renderCategories(){
+  const el = document.getElementById('cat-tabs');
+  if(!el) return;
+  el.innerHTML = '';
+  Object.keys(CAT_META).forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'cat-tab' + (cat===currentCat ? ' active' : '');
+    btn.textContent = CAT_META[cat][lang];
+    btn.onclick = () => { currentCat=cat; currentIdx=0; initVocab(); renderCategories(); };
+    el.appendChild(btn);
+  });
+}
+
+function initVocab(){
+  renderCategories();
+  cardFlipped = false;
+  loadCard(currentIdx);
+  renderVocabList();
+}
+
+function loadCard(idx){
+  const words = FOLKETS_VOCAB[currentCat];
+  if(!words || words.length===0) return;
+  if(idx >= words.length) idx = 0;
+  currentIdx = idx;
+  currentCard = { ...words[idx], idx, cat: currentCat };
+  cardFlipped = false;
+  const fc = document.getElementById('flashcard');
+  fc.classList.remove('flipped');
+  document.getElementById('rating-row').style.display = 'none';
+  document.getElementById('card-swedish').textContent = currentCard.sv;
+  document.getElementById('card-pos').textContent = currentCard.type;
+  document.getElementById('card-translation').textContent = currentCard.en;
+  document.getElementById('card-example').textContent = currentCard.ex;
+  document.getElementById('card-hint').textContent = lang==='zh' ? '點擊翻面' : 'Tap to reveal';
+  document.getElementById('card-counter').textContent = (idx+1) + ' / ' + words.length;
+}
+
+function flipCard(){
+  if(cardFlipped) return;
+  cardFlipped = true;
+  document.getElementById('flashcard').classList.add('flipped');
+  document.getElementById('rating-row').style.display = 'flex';
+  recordActivity();
+}
+
+function rateCard(newLevel){
+  if(!currentCard) return;
+  const key = currentCard.cat+'_'+currentCard.idx;
+  srsState[key] = {
+    level: newLevel,
+    lastSeen: Date.now(),
+    due: newLevel < 3
+  };
+  saveLocal();
+  syncToFirebase();
+  updateAllStats();
+  nextCard();
+}
+
+function nextCard(){
+  const words = FOLKETS_VOCAB[currentCat];
+  currentIdx = (currentIdx + 1) % words.length;
+  loadCard(currentIdx);
+}
+
+function renderVocabList(){
+  const el = document.getElementById('vocab-list');
+  if(!el) return;
+  el.innerHTML = '';
+  const words = FOLKETS_VOCAB[currentCat] || [];
+  words.forEach((w,i) => {
+    const key = currentCat+'_'+i;
+    const lvl = srsState[key]?.level || 0;
+    const div = document.createElement('div');
+    div.className = 'vocab-item';
+    div.onclick = () => { currentIdx=i; loadCard(i); document.getElementById('flashcard').scrollIntoView({behavior:'smooth'}); };
+    div.innerHTML = `<div><div class="vocab-sv">${w.sv}</div><div class="vocab-en">${w.en}</div></div><div class="srs-dot srs-${lvl}" title="Level ${lvl}/4"></div>`;
+    el.appendChild(div);
+  });
+}
+
+// ═══════════════════════════════════════
+// GRAMMAR
+// ═══════════════════════════════════════
+const GRAMMAR_UNITS = [
+  { id:1, status:'done', color:'var(--accent)', bg:'var(--accent-light)',
+    zh_name:'en 詞與 ett 詞', en_name:'en-words vs ett-words',
+    zh_sub:'名詞的兩種性別', en_sub:'Two noun genders',
+    rule_zh:'瑞典文名詞分為兩類：<b>en 詞</b>（通性）和 <b>ett 詞</b>（中性）。這決定了冠詞和形容詞的形式。<br><br>不定冠詞：<span class="sv">en hund</span>（一隻狗）、<span class="sv">ett hus</span>（一棟房子）<br>定冠詞則加在字尾：<span class="sv">hunden</span>（那隻狗）、<span class="sv">huset</span>（那棟房子）',
+    rule_en:'Swedish nouns are either <b>en-words</b> (common) or <b>ett-words</b> (neuter).<br><br>Indefinite: <span class="sv">en hund</span> (a dog), <span class="sv">ett hus</span> (a house)<br>Definite suffix: <span class="sv">hunden</span> (the dog), <span class="sv">huset</span> (the house)',
+    examples:[{sv:'en bil → bilen',en:'a car → the car'},{sv:'ett bord → bordet',en:'a table → the table'},{sv:'en bok → boken',en:'a book → the book'},{sv:'ett barn → barnet',en:'a child → the child'}],
+    quiz:{ zh_q:'哪個是 ett 詞？', en_q:'Which is an ett-word?', options:['en stol','ett fönster','en dörr','en lampa'], correct:1, zh_fb:'正確！fönster（窗戶）是 ett 詞。', en_fb:'Correct! fönster (window) is an ett-word.' }
+  },
+  { id:2, status:'done', color:'var(--accent2)', bg:'var(--accent2-light)',
+    zh_name:'V2 語序規則', en_name:'V2 word order',
+    zh_sub:'動詞永遠在第二位', en_sub:'Verb always second',
+    rule_zh:'瑞典文主句中，動詞永遠在<b>第二個位置</b>。當句子以副詞或狀語開頭時，主詞與動詞必須倒裝。<br><br><span class="sv">Jag dricker kaffe på morgonen.</span> <span class="en">（正常語序）</span><br><span class="sv">På morgonen dricker jag kaffe.</span> <span class="en">（倒裝）</span>',
+    rule_en:'In Swedish main clauses, the verb is always in <b>second position</b>. When an adverb starts the sentence, subject and verb invert.<br><br><span class="sv">Jag dricker kaffe på morgonen.</span> <span class="en">(normal)</span><br><span class="sv">På morgonen dricker jag kaffe.</span> <span class="en">(inverted)</span>',
+    examples:[{sv:'Idag arbetar hon.',en:'Today she works.'},{sv:'Nu förstår jag.',en:'Now I understand.'},{sv:'Igår köpte vi mat.',en:'Yesterday we bought food.'},{sv:'Här bor min vän.',en:'Here my friend lives.'}],
+    quiz:{ zh_q:'哪個符合 V2 語序？', en_q:'Which follows V2 word order?', options:['Igår jag gick till affären.','Igår gick jag till affären.','Jag igår gick till affären.','Gick igår jag.'], correct:1, zh_fb:'正確！副詞 Igår 在前，動詞 gick 必須在第二位。', en_fb:'Correct! After the adverb Igår, the verb gick comes second.' }
+  },
+  { id:3, status:'done', color:'var(--gold)', bg:'var(--gold-light)',
+    zh_name:'現在式動詞變化', en_name:'Present tense',
+    zh_sub:'所有人稱用同一形式', en_sub:'Same form for all persons',
+    rule_zh:'瑞典文現在式所有人稱用<b>同一個形式</b>，大多數動詞在原形後加 <b>-r</b>。<br><br><span class="sv">att tala</span>（說）→ <span class="sv">talar</span><br><span class="sv">Jag / Du / Han / Vi talar</span>',
+    rule_en:'Swedish present tense uses the <b>same form for all persons</b> — add <b>-r</b> to the infinitive.<br><br><span class="sv">att tala</span> (to speak) → <span class="sv">talar</span><br><span class="sv">Jag / Du / Han / Vi talar</span>',
+    examples:[{sv:'Jag äter frukost.',en:'I eat breakfast.'},{sv:'Du bor i Stockholm.',en:'You live in Stockholm.'},{sv:'Hon läser en bok.',en:'She reads a book.'},{sv:'Vi arbetar här.',en:'We work here.'}],
+    quiz:{ zh_q:'"att skriva" 的現在式是？', en_q:'Present tense of "att skriva"?', options:['skrivr','skriver','skrivar','skriva'], correct:1, zh_fb:'正確！skriv- 字根加 -er = skriver。', en_fb:'Correct! Stem skriv- + -er = skriver.' }
+  },
+  { id:4, status:'active', color:'var(--blue)', bg:'var(--blue-light)',
+    zh_name:'形容詞屈折變化', en_name:'Adjective inflection',
+    zh_sub:'依性別與複數變化', en_sub:'Changes with gender & number',
+    rule_zh:'形容詞依名詞性別和數量改變：<br>• en 詞：原形 <span class="sv">stor</span><br>• ett 詞：加 <b>-t</b> → <span class="sv">stort</span><br>• 複數：加 <b>-a</b> → <span class="sv">stora</span><br>• 定式（有定冠詞）：永遠加 <b>-a</b>',
+    rule_en:'Adjectives change based on gender/number:<br>• en-word: base form <span class="sv">stor</span><br>• ett-word: add <b>-t</b> → <span class="sv">stort</span><br>• Plural: add <b>-a</b> → <span class="sv">stora</span><br>• Definite (with article): always add <b>-a</b>',
+    examples:[{sv:'en stor bil',en:'a big car'},{sv:'ett stort hus',en:'a big house'},{sv:'stora bilar',en:'big cars'},{sv:'den stora bilen',en:'the big car'}],
+    quiz:{ zh_q:'填入正確形式：ett ___ hus（liten）', en_q:'Fill in: ett ___ hus (liten)', options:['liten','litet','lilla','lita'], correct:1, zh_fb:'正確！ett 詞前加 -t，liten → litet。', en_fb:'Correct! Add -t for ett-words: liten → litet.' }
+  },
+  { id:5, status:'locked', color:'var(--accent)', bg:'var(--accent-light)',
+    zh_name:'否定句：inte 的位置', en_name:'Negation with inte',
+    zh_sub:'不放在動詞之後', en_sub:'"Not" comes after the verb',
+    rule_zh:'否定詞 <b>inte</b> 放在主動詞<b>之後</b>。<br><br><span class="sv">Jag förstår.</span> → <span class="sv">Jag förstår <b>inte</b>.</span>',
+    rule_en:'Negation word <b>inte</b> is placed <b>after</b> the main verb.<br><br><span class="sv">Jag förstår.</span> → <span class="sv">Jag förstår <b>inte</b>.</span>',
+    examples:[{sv:'Jag talar inte svenska.',en:"I don't speak Swedish."},{sv:'Hon bor inte här.',en:"She doesn't live here."},{sv:'Vi har inte tid.',en:"We don't have time."},{sv:'Det är inte sant.',en:"That's not true."}],
+    quiz:{ zh_q:'哪個否定句正確？', en_q:'Which negation is correct?', options:['Inte jag förstår.','Jag inte förstår.','Jag förstår inte.','Förstår inte jag.'], correct:2, zh_fb:'正確！inte 放在動詞 förstår 之後。', en_fb:'Correct! inte follows the verb förstår.' }
+  },
+  { id:6, status:'locked', color:'var(--accent2)', bg:'var(--accent2-light)',
+    zh_name:'過去式', en_name:'Past tense',
+    zh_sub:'規則動詞的過去式', en_sub:'Regular verb past tense',
+    rule_zh:'規則動詞過去式有幾種模式：<br>• 第一類（-ar 動詞）：加 <b>-ade</b> → <span class="sv">köpade</span><br>• 第二類（-er 動詞）：加 <b>-de</b> 或 <b>-te</b> → <span class="sv">ringde, läste</span><br>• 不規則動詞需要背誦',
+    rule_en:'Regular verbs form past tense as follows:<br>• Group 1 (-ar verbs): add <b>-ade</b> → <span class="sv">köpade</span><br>• Group 2 (-er verbs): add <b>-de</b> or <b>-te</b> → <span class="sv">ringde, läste</span><br>• Irregular verbs must be memorised',
+    examples:[{sv:'Jag köpte mat igår.',en:'I bought food yesterday.'},{sv:'Hon ringde mig.',en:'She called me.'},{sv:'Vi åt middag.',en:'We ate dinner.'},{sv:'Han var trött.',en:'He was tired.'}],
+    quiz:{ zh_q:'"att köpa"（買）的過去式是？', en_q:'Past tense of "att köpa" (to buy)?', options:['köpde','köpte','köpade','köpar'], correct:2, zh_fb:'正確！köpa 是第一類動詞，過去式加 -ade。', en_fb:'Correct! köpa is a Group 1 verb. Past tense adds -ade.' }
+  },
+  { id:7, status:'locked', color:'var(--gold)', bg:'var(--gold-light)',
+    zh_name:'情態動詞', en_name:'Modal verbs',
+    zh_sub:'kan, ska, vill, måste', en_sub:'can, will, want, must',
+    rule_zh:'常用情態動詞：<br><span class="sv">kan</span> — 能、可以<br><span class="sv">ska</span> — 將要、打算<br><span class="sv">vill</span> — 想要<br><span class="sv">måste</span> — 必須<br><span class="sv">får</span> — 可以（被允許）<br>情態動詞後接<b>不定式原形</b>（不加 att）',
+    rule_en:'Common modal verbs:<br><span class="sv">kan</span> — can/be able to<br><span class="sv">ska</span> — will/shall<br><span class="sv">vill</span> — want to<br><span class="sv">måste</span> — must<br><span class="sv">får</span> — may/be allowed to<br>Modals are followed by the <b>bare infinitive</b> (no att)',
+    examples:[{sv:'Jag kan tala svenska.',en:'I can speak Swedish.'},{sv:'Ska du gå hem nu?',en:'Are you going home now?'},{sv:'Vi vill äta pizza.',en:'We want to eat pizza.'},{sv:'Du måste studera.',en:'You must study.'}],
+    quiz:{ zh_q:'"我想喝咖啡"的瑞典文是？', en_q:'How do you say "I want to drink coffee"?', options:['Jag vill att dricka kaffe.','Jag vill dricka kaffe.','Jag kan dricka kaffe.','Jag ska att dricka kaffe.'], correct:1, zh_fb:'正確！vill 後面直接加不定式原形，不需要 att。', en_fb:'Correct! After vill, use the bare infinitive without att.' }
+  },
+  { id:8, status:'locked', color:'var(--blue)', bg:'var(--blue-light)',
+    zh_name:'複數形式', en_name:'Plural forms',
+    zh_sub:'五種複數變化規律', en_sub:'Five plural patterns',
+    rule_zh:'瑞典文複數有規律可循：<br>1. <b>-or</b>：多數 en 詞 → <span class="sv">bil → bilar</span><br>2. <b>-ar</b>：en 詞 → <span class="sv">dag → dagar</span><br>3. <b>-er</b>：部分 en 詞 → <span class="sv">student → studenter</span><br>4. <b>-n</b>：ett 詞結尾母音 → <span class="sv">äpple → äpplen</span><br>5. <b>不變</b>：ett 詞結尾子音 → <span class="sv">hus → hus</span>',
+    rule_en:'Swedish plurals follow patterns:<br>1. <b>-or</b>: most en-words → <span class="sv">bil → bilar</span><br>2. <b>-ar</b>: en-words → <span class="sv">dag → dagar</span><br>3. <b>-er</b>: some en-words → <span class="sv">student → studenter</span><br>4. <b>-n</b>: ett-words ending in vowel → <span class="sv">äpple → äpplen</span><br>5. <b>unchanged</b>: ett-words ending in consonant → <span class="sv">hus → hus</span>',
+    examples:[{sv:'en katt → katter',en:'cat → cats'},{sv:'ett bord → bord',en:'table → tables'},{sv:'en dag → dagar',en:'day → days'},{sv:'ett äpple → äpplen',en:'apple → apples'}],
+    quiz:{ zh_q:'"student" 的複數是？', en_q:'Plural of "student"?', options:['studenter','studentar','studenten','students'], correct:0, zh_fb:'正確！student 屬於第三類，複數加 -er。', en_fb:'Correct! student is Group 3, plural adds -er.' }
+  },
+];
+
+function renderGrammarUnits(){
+  const el = document.getElementById('grammar-units');
+  if(!el) return;
+  el.innerHTML = '';
+  GRAMMAR_UNITS.forEach(u => {
+    const name = u[lang+'_name'];
+    const sub  = u[lang+'_sub'];
+    const statusText = u.status==='done' ? (lang==='zh'?'已完成':'Done') : u.status==='active' ? (lang==='zh'?'進行中':'In progress') : (lang==='zh'?'未解鎖':'Locked');
+    const statusClass = u.status==='done' ? 'badge-green' : u.status==='active' ? 'badge-gold' : 'badge-blue';
+    const rule = u['rule_'+lang] || u.rule_zh;
+    const div = document.createElement('div');
+    div.className = 'grammar-unit';
+    div.innerHTML = `
+      <div class="unit-header" onclick="toggleUnit(this)">
+        <div class="unit-num" style="background:${u.bg};color:${u.color}">${u.id}</div>
+        <div class="unit-info"><div class="unit-name">${name}</div><div class="unit-sub">${sub}</div></div>
+        <div class="module-badge ${statusClass}">${statusText}</div>
+        <span style="margin-left:6px;color:var(--text2);font-size:16px">›</span>
+      </div>
+      <div class="unit-body" id="ubody-${u.id}">
+        <div class="rule-box">
+          <div class="rule-title">${lang==='zh'?'規則說明':'Rule'}</div>
+          <div class="rule-text">${rule}</div>
+        </div>
+        <div class="section-sub">${lang==='zh'?'例句':'Examples'}</div>
+        <div class="examples-grid">${u.examples.map(e=>`<div class="example-card"><div class="ex-sv">${e.sv}</div><div class="ex-en">${e.en}</div></div>`).join('')}</div>
+        <div>
+          <div class="quiz-q">📝 ${u.quiz[lang==='zh'?'zh_q':'en_q']}</div>
+          <div class="quiz-options" id="qopts-${u.id}">${u.quiz.options.map((opt,i)=>`<button class="quiz-opt" onclick="answerQuiz(${u.id},${i},${u.quiz.correct})">${opt}</button>`).join('')}</div>
+          <div class="quiz-feedback" id="qfb-${u.id}"></div>
+        </div>
+      </div>`;
+    el.appendChild(div);
+  });
+}
+
+function toggleUnit(header){
+  const body = header.nextElementSibling;
+  const arrow = header.querySelector('span:last-child');
+  body.classList.toggle('open');
+  arrow.textContent = body.classList.contains('open') ? '⌄' : '›';
+}
+
+function answerQuiz(unitId, chosen, correct){
+  const opts = document.querySelectorAll(`#qopts-${unitId} .quiz-opt`);
+  const fb = document.getElementById(`qfb-${unitId}`);
+  const u = GRAMMAR_UNITS.find(u=>u.id===unitId);
+  opts.forEach(o => o.disabled=true);
+  opts[chosen].classList.add(chosen===correct?'correct':'wrong');
+  if(chosen!==correct) opts[correct].classList.add('correct');
+  const ok = chosen===correct;
+  fb.textContent = (ok?'✓ ':'✗ ') + u.quiz[lang==='zh'?'zh_fb':'en_fb'];
+  fb.className = 'quiz-feedback ' + (ok?'feedback-correct':'feedback-wrong');
+  if(ok) recordActivity();
+}
+
+// ═══════════════════════════════════════
+// CONVERSATION
+// ═══════════════════════════════════════
+const SCENARIOS = [
+  { id:'supermarket', icon:'🛒', zh_title:'超市購物', en_title:'At the supermarket', zh_desc:'詢問商品位置、結帳', en_desc:'Ask for items, pay', zh_role:'超市店員 Erik', en_role:'Cashier Erik',
+    system:"You are a friendly Swedish supermarket cashier named Erik. The user is a student learning Swedish. Respond ONLY in Swedish, keeping sentences simple (A2-B1 level). After each user message, if they made Swedish errors, add a correction in the format: '💡 Correction: [their text] → [corrected] ([brief reason])'. Start by greeting the customer." },
+  { id:'housing', icon:'🏠', zh_title:'聯絡房東', en_title:'Contacting landlord', zh_desc:'詢問租房、報修問題', en_desc:'Rent, repairs', zh_role:'房東 Ingrid', en_role:'Landlord Ingrid',
+    system:"You are a Swedish landlord named Ingrid. The user is a foreign student. Respond ONLY in Swedish (simple A2-B1). After each user message, correct any Swedish errors: '💡 Correction: [their text] → [corrected] ([brief reason])'. Start by introducing yourself." },
+  { id:'campus', icon:'🎓', zh_title:'學校行政', en_title:'University admin', zh_desc:'入學、課程問題', en_desc:'Enrollment, courses', zh_role:'行政人員 Lars', en_role:'Admin Lars',
+    system:"You are a helpful university administrator at Karolinska Institutet named Lars. Respond ONLY in Swedish (A2-B1). Correct user Swedish errors: '💡 Correction: [their text] → [corrected] ([brief reason])'. Start by welcoming the new student." },
+  { id:'cafe', icon:'☕', zh_title:'咖啡廳點餐', en_title:'Ordering at a café', zh_desc:'點飲料、閒聊', en_desc:'Order drinks, small talk', zh_role:'咖啡師 Sofia', en_role:'Barista Sofia',
+    system:"You are a barista at a Stockholm café named Sofia. Respond ONLY in Swedish (A2-B1). Correct user Swedish errors: '💡 Correction: [their text] → [corrected] ([brief reason])'. Start with a warm greeting." },
+];
+
+function updateApiStatusBox(){
+  const box = document.getElementById('api-status-box');
+  const txt = document.getElementById('api-status-text');
+  if(apiKey){
+    box.className = 'info-box info-green';
+    txt.textContent = lang==='zh' ? '✓ API 金鑰已設定，可以開始對話練習。' : '✓ API key set. Ready to practice!';
+  } else {
+    box.className = 'info-box info-gold';
+    txt.textContent = lang==='zh' ? '💡 請在設定（⚙️）中輸入 Anthropic API 金鑰以開啟對話功能。' : '💡 Add your Anthropic API key in Settings (⚙️) to enable conversation.';
+  }
+}
+
+function renderScenarios(){
+  const el = document.getElementById('scenario-grid');
+  if(!el) return;
+  el.innerHTML = '';
+  SCENARIOS.forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'scenario-card'+(currentScenario?.id===s.id?' active':'');
+    div.innerHTML = `<div class="scenario-icon">${s.icon}</div><div class="scenario-title">${s[lang+'_title']}</div><div class="scenario-desc">${s[lang+'_desc']}</div>`;
+    div.onclick = () => startScenario(s);
+    el.appendChild(div);
+  });
+}
+
+function startScenario(scenario){
+  currentScenario = scenario;
+  chatHistory = [];
+  renderScenarios();
+  const win = document.getElementById('chat-window');
+  win.classList.add('active');
+  document.getElementById('chat-avatar').textContent = scenario.icon;
+  document.getElementById('chat-name').textContent = scenario[lang+'_title'];
+  document.getElementById('chat-role').textContent = scenario[lang+'_role'];
+  document.getElementById('chat-messages').innerHTML = '';
+  win.scrollIntoView({behavior:'smooth'});
+  callAI(null);
+}
+
+function closeChatWindow(){
+  document.getElementById('chat-window').classList.remove('active');
+  currentScenario = null;
+  chatHistory = [];
+  renderScenarios();
+}
+
+function addMessage(role, text, correction){
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg '+(role==='user'?'user':'ai');
+  let html = '';
+  if(role==='assistant') html += `<div class="msg-name">${currentScenario?.[lang+'_role']||'AI'}</div>`;
+  html += `<div class="msg-bubble">${text}</div>`;
+  if(correction) html += `<div class="msg-correction">${correction}</div>`;
+  div.innerHTML = html;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+async function sendMessage(){
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if(!text) return;
+  input.value = '';
+  addMessage('user', text);
+  chatHistory.push({role:'user', content:text});
+  callAI(text);
+  recordActivity();
+}
+
+async function callAI(userText){
+  if(!apiKey){ addMessage('assistant', lang==='zh'?'請先在設定中輸入 API 金鑰 🙂':'Please add your API key in Settings 🙂'); return; }
+  const sendBtn = document.getElementById('chat-send');
+  sendBtn.disabled = true;
+  const container = document.getElementById('chat-messages');
+  const thinkDiv = document.createElement('div');
+  thinkDiv.className = 'msg ai'; thinkDiv.id = 'thinking-msg';
+  thinkDiv.innerHTML = `<div class="msg-bubble"><span class="loading-dots"><span></span><span></span><span></span></span></div>`;
+  container.appendChild(thinkDiv);
+  container.scrollTop = container.scrollHeight;
+  const msgs = chatHistory.length > 0 ? chatHistory : [{role:'user', content:'Start the conversation.'}];
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:400,system:currentScenario?.system||'',messages:msgs})
+    });
+    const data = await res.json();
+    document.getElementById('thinking-msg')?.remove();
+    if(data.error){ addMessage('assistant','Error: '+data.error.message); sendBtn.disabled=false; return; }
+    const full = data.content[0]?.text||'';
+    const corrIdx = full.indexOf('💡');
+    const reply = corrIdx>-1 ? full.slice(0,corrIdx).trim() : full.trim();
+    const correction = corrIdx>-1 ? full.slice(corrIdx).trim() : null;
+    addMessage('assistant', reply, correction);
+    chatHistory.push({role:'assistant',content:full});
+  } catch(e){
+    document.getElementById('thinking-msg')?.remove();
+    addMessage('assistant','Network error. Check your API key and connection.');
+  }
+  sendBtn.disabled = false;
+}
+
+// ═══════════════════════════════════════
+// PROGRESS
+// ═══════════════════════════════════════
+function renderProgress(){
+  const hm = document.getElementById('heatmap-grid');
+  if(!hm) return;
+  hm.innerHTML = '';
+  const today = new Date();
+  for(let i=59; i>=0; i--){
+    const d = new Date(today);
+    d.setDate(d.getDate()-i);
+    const key = d.toISOString().slice(0,10);
+    const count = activityLog[key] || 0;
+    const lvl = count===0?0:count<3?1:count<6?2:count<10?3:4;
+    const cell = document.createElement('div');
+    cell.className = `hm-cell hm-${lvl}`;
+    cell.title = key + (count ? ` (${count} ${lang==='zh'?'次':'actions'})` : '');
+    hm.appendChild(cell);
+  }
+  // Upcoming reviews
+  const rl = document.getElementById('review-list');
+  if(!rl) return;
+  const dueWords = [];
+  Object.keys(FOLKETS_VOCAB).forEach(cat => {
+    FOLKETS_VOCAB[cat].forEach((w,i) => {
+      const key = cat+'_'+i;
+      const s = srsState[key];
+      if(s && s.due) dueWords.push({sv:w.sv, level:s.level, cat});
+    });
+  });
+  rl.innerHTML = '';
+  if(dueWords.length===0){
+    rl.innerHTML = `<div class="review-item" style="color:var(--text2);font-size:13px">${lang==='zh'?'🎉 今天沒有待複習的單字！':'🎉 No reviews due today!'}</div>`;
+    return;
+  }
+  dueWords.slice(0,8).forEach(r => {
+    const lvlLabel = r.level===0?(lang==='zh'?'新':'New'):r.level<3?(lang==='zh'?'學習中':'Learning'):(lang==='zh'?'複習':'Review');
+    const cls = r.level===0?'badge-blue':r.level<3?'badge-gold':'badge-green';
+    const div = document.createElement('div');
+    div.className = 'review-item';
+    div.innerHTML = `<div class="review-word">${r.sv}</div><div class="review-due">${CAT_META[r.cat][lang]}</div><div class="review-level module-badge ${cls}">${lvlLabel}</div>`;
+    rl.appendChild(div);
+  });
+  if(dueWords.length>8){
+    const more = document.createElement('div');
+    more.className = 'review-item';
+    more.style.color = 'var(--text2)';
+    more.style.fontSize = '12px';
+    more.textContent = lang==='zh' ? `...還有 ${dueWords.length-8} 個` : `...and ${dueWords.length-8} more`;
+    rl.appendChild(more);
+  }
+}
+
+// ═══════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════
+function saveApiKey(){
+  const val = document.getElementById('setting-apikey').value.trim();
+  if(val){ apiKey=val; localStorage.setItem(getStorageKey('apikey'),val); document.getElementById('setting-apikey').value=''; updateApiStatusBox(); alert(lang==='zh'?'API 金鑰已儲存 ✓':'API key saved ✓'); }
+}
+
+function resetProgress(){
+  if(!confirm(lang==='zh'?'確定要重置所有學習進度嗎？':'Reset all progress?')) return;
+  srsState={}; activityLog={}; streak=0;
+  initSRS(); saveLocal(); updateAllStats();
+  if(firebaseDB && userId) firebaseDB.ref('users/'+userId).remove();
+  alert(lang==='zh'?'進度已重置。':'Progress reset.');
+}
+
+// ═══════════════════════════════════════
+// PWA MANIFEST (inline)
+// ═══════════════════════════════════════
+function injectManifest(){
+  const manifest = {
+    name:'Svenska — Learn Swedish',
+    short_name:'Svenska',
+    description:'Learn Swedish with SRS flashcards, grammar units, and AI conversation',
+    start_url:'.',
+    display:'standalone',
+    background_color:'#F7F5F0',
+    theme_color:'#2D6A4F',
+    icons:[
+      {src:'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="%232D6A4F"/><text y=".9em" font-size="70" x="50%" text-anchor="middle">🇸🇪</text></svg>',sizes:'any',type:'image/svg+xml'}
+    ]
+  };
+  const blob = new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'});
+  document.getElementById('pwa-manifest').href = URL.createObjectURL(blob);
+}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+injectManifest();
+loadLocal();
+// Auto-connect Firebase with your config
+initFirebase({
+  apiKey: "AIzaSyBlrBjvet5Yn2g28XVw5T_3Q8Oz9st-EBk",
+  authDomain: "svenska-40ceb.firebaseapp.com",
+  databaseURL: "https://svenska-40ceb-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "svenska-40ceb",
+});
+initSRS();
+recalcStreak();
+updateAllStats();
+initVocab();
+renderGrammarUnits();
+renderScenarios();
+updateApiStatusBox();
+</script>
+</body>
+</html>
